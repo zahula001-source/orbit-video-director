@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Orbit · Chuyển JSON thành cảnh 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#202243,#101118 55%);min-height:100vh;color:#f5f3ff;font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:810px;margin:auto;padding:5vh 24px}header{display:flex;align-items:center;justify-content:space-between;color:#c9b8ff;letter-spacing:1px}h1{line-height:1.15;letter-spacing:-1px;font-size:clamp(28px,5vw,40px);margin-bottom:8px}
+p{color:#bcbdce;margin:10px 0 18px}textarea{display:block;width:100%;padding:17px;border:1px solid #424357;background:#10101d;border-radius:14px;color:#a5eee1;font:15px/1.5 Consolas,monospace;resize:vertical;min-height:220px}
+textarea:focus{outline:2px solid #a68dff}button,a,label{font:600 14px "Segoe UI",system-ui,sans-serif;color:#d4c9ff;text-decoration:none;cursor:pointer}
+button,a,label.pick{display:inline-block;padding:12px 17px;border-radius:9px;border:1px solid #48435c;background:#27263a}
+button{color:#fff;background:#734cdb;border-color:#986eff}button:hover,a:hover,label.pick:hover{filter:brightness(1.2)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:13px 0}.bar span{flex:1}#status{color:#83ddcc;overflow-wrap:anywhere}#status.bad{color:#ffada2}small{color:#aaadbf}#out{display:flex;flex-wrap:wrap;gap:8px}#out a:first-child{background:#285452;color:#beffef}
+</style>
+<script src="orbit.js"></script>
+</head>
+<body><main>
+<header><strong>◉ &nbsp; ORBIT 3D</strong><a href="SKILL.md" download>Tải SKILL.md ↓</a></header>
+<h1>Từ ý tưởng đến mô hình 3D</h1>
+<p>Gửi <b>SKILL.md</b> cùng ý tưởng cho AI bạn chọn. Dán JSON trả về vào đây hoặc mở tệp <b>demo.json</b> trong thư mục này để thử.</p>
+<textarea spellcheck="false" aria-label="Dữ liệu cảnh" id="src" rows="11" placeholder='{"orbit":1,"name":"Bộ phim của tôi","scenes":[…]}'></textarea>
+<div class="bar"><label class="pick">Chọn tệp JSON<input type="file" hidden id="input" accept=".json,.txt"></label><span></span><button id="make">Tạo dự án và mô hình →</button></div>
+<p role="status" id="status"></p><div id="out"></div>
+<p><small>Mở tệp .orbit trong Orbit 3D để xem, chỉnh sửa và xuất MP4. Cảnh tự ghép có thêm tệp .glb để dùng với phần mềm 3D khác. Mọi phép chuyển đổi diễn ra trong trình duyệt của bạn.</small></p>
+</main>
+<script>
+const get=id=>document.getElementById(id)
+const src=get('src'),out=get('out'),info=get('status')
+const urls=[]
+function clearResult(){
+ while(urls.length)URL.revokeObjectURL(urls.pop())
+ out.replaceChildren();info.textContent='';info.className=''
+}
+function error(e){clearResult();info.textContent=e.message;info.className='bad'}
+function link(filename,title,blob){
+ const a=document.createElement('a')
+ a.download=filename;a.textContent=title;a.href=URL.createObjectURL(blob)
+ urls.push(a.href);out.append(a)
+}
+src.oninput=clearResult
+get('input').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value='';clearResult()
+ try{if(file.size>1048576)throw Error('Hãy chọn JSON nhỏ hơn 1 MB.');src.value=await file.text()}
+ catch(e){error(e)}
+}
+get('make').onclick=()=>{
+ clearResult()
+ try{
+  const q=OrbitDirector.compile(src.value),n=Object.keys(q.files).length
+  const name=q.name.replace(/[^\p{L}\p{N}_-]/gu,'_')||'Orbit'
+  link(name+'.orbit','Tải dự án .orbit',new Blob([JSON.stringify(q)],{type:'application/json'}))
+  q.scenes.forEach((c,i)=>{
+   if(c.kind!=='glb')return
+   const bytes=Uint8Array.from(atob(q.files[c.asset].data.split(',')[1]),ch=>ch.charCodeAt(0))
+   link(name+'-'+(i+1)+'.glb','GLB · Cảnh '+(i+1),new Blob([bytes],{type:'model/gltf-binary'}))
+  })
+  info.textContent=q.scenes.length+' cảnh · '+n+' mô hình tự ghép · '+q.scenes.reduce((t,c)=>t+c.dur,0).toFixed(1)+' giây dự kiến'
+ }catch(e){error(e)}
+}
+</script></body></html>
