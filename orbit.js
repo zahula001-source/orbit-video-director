@@ -158,23 +158,30 @@ function compile(input){
   const raw=src.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'')
   try{src=JSON.parse(raw)}catch(e){throw Error('JSON chưa hợp lệ. '+e.message)}
  }
- fields(src,'orbit name ratio voice sub music scenes','Dự án')
+ fields(src,'orbit name style ratio voice sub music scenes','Dự án')
  check(src.orbit===1,'Cần trường "orbit" bằng 1. Hãy gửi SKILL.md kèm yêu cầu.')
+ const styled=src.style!==undefined
+ if(styled)opts(src.style,['studio-v1'],'style')
  const voice=src.voice??true,sub=src.sub??true
  check(typeof voice==='boolean'&&typeof sub==='boolean','voice và sub cần true hoặc false.')
- const q={version:1,name:str(src.name??'Video mới',65,'name'),ratio:opts(src.ratio??'16:9',['16:9','9:16','1:1'],'ratio'),voice,sub,fade:true,music:opts(src.music??'calm',['space','calm','off'],'music'),level:25,volume:100,files:{},song:null}
+ const q={version:1,name:str(src.name??'Video mới',65,'name'),ratio:opts(src.ratio??(styled?'9:16':'16:9'),['16:9','9:16','1:1'],'ratio'),voice,sub,fade:true,music:opts(src.music??'calm',['space','calm','off'],'music'),level:25,volume:100,files:{},song:null}
+ if(styled){q.style=src.style;q.fade=false}
  check(Array.isArray(src.scenes)&&src.scenes.length>=1&&src.scenes.length<=60,'Cần mảng scenes chứa 1–60 cảnh.')
  const budget={parts:0,bytes:0}
  let ticks=0
  q.scenes=src.scenes.map((s,i)=>{
   const path='Cảnh '+(i+1)
-  fields(s,'kind title text dur cam color zoom parts',path)
+  fields(s,'kind title text dur cam color zoom parts'+(styled?' layout accent':''),path)
   const kind=opts(s.kind,[...kinds,'model'],path+'.kind')
   const dur=number(s.dur,1,120,path+'.dur')
   check(Number.isInteger(dur*10),path+'.dur chỉ được có 1 số thập phân.')
   ticks+=dur*10
   check(ticks<=6000,'Tổng thời lượng vượt 600 giây.')
   const c={kind,dur,title:str(s.title??'',85,path+'.title'),text:str(s.text??'',600,path+'.text'),cam:opts(s.cam??'in',['in','out','orbit','pan','still'],path+'.cam'),color:color(s.color??'#72CDFF',path+'.color'),zoom:number(s.zoom??100,45,205,path+'.zoom'),x:0,y:0,speed:1,yaw:0,light:100,fit:false,fx:true}
+  if(styled){
+   c.layout=opts(s.layout??'dark',['dark','paper'],path+'.layout')
+   c.accent=str(s.accent??'',42,path+'.accent')
+  }
   if(kind==='model'){
    const id=crypto.randomUUID()
    q.files[id]={id,type:'glb',name:c.title||'Mô hình '+(i+1),data:build(s.parts,dur,path,budget)}

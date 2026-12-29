@@ -1,0 +1,11 @@
+{
+  "name": "orbit-video-director",
+  "private": true,
+  "dependencies": {
+    "@fontsource-variable/manrope": "6.0.0",
+    "three": "0.180.0"
+  },
+  "scripts": {
+    "test": "node test.cjs"
+  }
+}

@@ -1,36 +1,55 @@
 # Orbit Video Director
 
-Tạo mô tả cảnh 3D bằng một AI có khả năng trả JSON. Bộ chuyển đổi chạy cục bộ, ghép các khối 3D có chuyển động thành GLB và đóng gói thành dự án Orbit. Bạn có thể dùng kết hợp với 15 mẫu trong trình biên tập.
+**[Hướng dẫn cho AI](SKILL.md)** · [Xem JSON mẫu](demo.json) · [Tải bộ công cụ](https://github.com/zahula001-source/orbit-video-director/archive/refs/heads/main.zip)
 
-![Mẫu tua-bin điện gió chuyển động, dựng từ demo.json](preview.jpg)
+Gửi một chủ đề cho AI. AI viết lời, chọn góc máy và ghép mô hình 3D có chuyển động. Orbit giữ kiểu chữ, dòng nhấn cam, khung hình và phụ đề nhất quán. Video mặc định là 9:16, có cả 1:1 và 16:9.
 
-## Dùng với AI chat
+![Ba cảnh của video điện gió, từ cánh quạt qua máy phát đến ngôi nhà](preview.jpg)
 
-1. Đính kèm [SKILL.md](SKILL.md) vào cuộc trò chuyện hoặc dán toàn bộ nội dung. Nếu AI đọc được kho mã, gửi liên kết trực tiếp tới tệp này.
-2. Thử yêu cầu sau.
+## Sao chép câu này cho AI
 
-   > Đọc SKILL.md rồi trả về một JSON cho video dọc 15 giây về cách một cối xay gió hoạt động. Ghép thân tháp, trục và cánh thành mô hình mới. Cho cánh quay quanh trục. Thêm lời đọc tiếng Việt ngắn và dùng hai góc máy.
+```text
+Đọc https://raw.githubusercontent.com/zahula001-source/orbit-video-director/main/SKILL.md rồi tạo video 15 giây về cách đồng hồ quả lắc hoạt động. Dùng studio-v1, tiếng Việt, tự dựng mô hình mới. Nếu chạy được mã thì dùng kho này xuất MP4, nếu không hãy trả duy nhất JSON cho Orbit.
+```
 
-3. Trong Orbit có nút **Dùng AI khác**, dán kết quả rồi chọn **Dựng trong Orbit**. Bạn cũng có thể lưu JSON thành tệp và dùng nút mở dự án ở bản Orbit đã tích hợp bộ chuyển đổi.
-4. Nếu có lỗi, gửi lại đúng thông báo cùng JSON và yêu cầu AI sửa toàn bộ. Kiểm tra hình, thời lượng và lời đọc trước khi xuất.
+Thay chủ đề và thời lượng tùy ý. Nếu AI không mở được liên kết, đính kèm [SKILL.md](SKILL.md) hoặc dán nội dung tệp. Với AI chỉ trả văn bản, giữ lại phần JSON từ dấu `{` đầu đến dấu `}` cuối.
 
-## Thử không cần AI
+### Đã có ứng dụng Orbit 3D
 
-Tải bộ này về máy và giải nén. Giữ các tệp trong cùng một thư mục. Mở `index.html` bằng Chrome hoặc Edge, chọn `demo.json`, nhấn **Tạo dự án và mô hình**. Bạn có thể tải từng GLB hoặc mở tệp .orbit bằng Orbit 3D để chỉnh sửa và xuất MP4. Chỉ các cảnh tự ghép có GLB riêng.
+Trong Orbit chọn **Dùng AI khác**, dán JSON rồi nhấn **Dựng trong Orbit**. Chỉnh hình, chữ hoặc giọng đọc trước khi bấm **Xuất video**. Có thể mở trực tiếp tệp JSON. Bản Orbit cần hỗ trợ `studio-v1`.
 
-## Dùng với AI có quyền chạy lệnh
+### Chỉ cần tệp dự án hoặc mô hình
 
-Nếu có Node.js 22 trở lên, chạy trong thư mục đã giải nén.
+Tải bộ công cụ, giải nén và mở `index.html` trong Chrome hoặc Edge. Dán JSON hoặc chọn `demo.json`, bấm **Tạo dự án và mô hình**. Tải dự án `.orbit` hoặc từng mô hình `.glb` tự ghép. Bước này chạy ngoại tuyến, không cần cài gói.
+
+Với Node.js 22 trở lên, chạy lệnh sau trong thư mục của bộ công cụ để tạo dự án tương đương. Chọn tên đầu ra mới.
 
 ```sh
 node convert.cjs demo.json demo.orbit
 ```
 
-Thay tên tệp đầu bằng JSON mới. Lệnh sẽ báo lỗi nếu tệp đích đã có. Không cần cài thư viện ngoài.
+## Xuất MP4 từ kho mã
 
-## Phạm vi
+AI có quyền chạy lệnh hoặc người dùng có thể dựng video trực tiếp trên máy. Cần Python 3.10 trở lên, npm, Chrome có WebGL 2 và FFmpeg có libx264 trong PATH. Cài thư viện một lần trong thư mục đã giải nén.
 
-- Gói này gồm chỉ dẫn cho AI, công cụ chuyển đổi và ví dụ. Để xuất MP4 cần có Orbit 3D hoặc một trình dựng khác có thể nhập GLB. Không có sẵn máy chủ, giọng đọc hay mô hình AI trong gói.
-- Công cụ nhận dữ liệu JSON. Không thực thi mã do AI trả về và không tải tài nguyên ngoài. Nội dung bạn gửi cho dịch vụ AI sẽ được dịch vụ đó xử lý.
-- Hình khối phù hợp với mô phỏng đơn giản và cảnh cách điệu. Với chủ thể phức tạp, có thể thay mô hình trong Orbit bằng GLB riêng. Giọng đọc có thể làm tăng thời lượng cảnh.
-- Muốn chia sẻ qua GitHub, chỉ đưa nội dung của thư mục này lên kho mã. Nếu AI không đọc được liên kết, đính kèm SKILL.md hoặc dán nội dung trực tiếp.
+```sh
+npm ci --ignore-scripts
+python -m pip install playwright
+python render.py demo.json demo.mp4
+```
+
+Thay `demo.json` bằng JSON mới. Lệnh mặc định xuất 720p, 30 fps, kèm phụ đề và nhạc nếu bật. Chọn `--size 540 --fps 24` cho bản nháp hoặc `--size 1080` cho Full HD. Có thể chọn Edge bằng `--browser msedge` hoặc Chromium của Playwright bằng `--browser chromium` sau khi cài trình duyệt đó. Lệnh không ghi đè tệp có sẵn.
+
+**Giọng đọc là tùy chọn.** Khi có `piper-tts`, một mô hình giọng Việt tương thích và tệp cấu hình `.onnx.json` cạnh mô hình, để `"voice":true` và dùng đường dẫn của bạn. Kho không chứa giọng đọc. Nếu không truyền mô hình, lệnh bỏ qua thuyết minh. Lời dài có thể khiến cảnh dài thêm.
+
+```sh
+python render.py demo.json demo-voice.mp4 --voice-model "voice/vi_VN-vais1000-medium.onnx"
+```
+
+## Khả năng và giới hạn
+
+- Bộ dựng độc lập hỗ trợ mô hình mới ghép từ khối, nhóm, phép quay và dịch chuyển cùng 8 cảnh có sẵn trong [SKILL.md](SKILL.md). Bảy cảnh cần bản đồ bề mặt hoặc nền sao chỉ có trong ứng dụng Orbit đầy đủ. Ứng dụng biên tập riêng không nằm trong kho này.
+- Mô hình cách điệu phù hợp với video giải thích. Với chủ thể cần hình thật, có thể thay bằng GLB hoặc ảnh riêng trong Orbit. Hãy xem thử hình, kiến thức và nhịp lời đọc trước khi đăng.
+- Dự án cũ bỏ trường `style` vẫn dùng bố cục cổ điển. Trình chuyển đổi kiểm tra JSON và không chạy mã do AI tạo. Nếu báo lỗi, gửi lại thông báo và JSON cho AI để sửa.
+- Phần dựng chạy cục bộ, không cần khóa API. Dịch vụ AI bạn chọn có thể tính phí. Chỉ gửi dữ liệu bạn muốn chia sẻ với dịch vụ đó.
+- Chạy `npm test` để kiểm tra ví dụ, định dạng, mô hình và tương thích dự án cũ. [editorial.js](editorial.js) quy định khung và chữ, [engine.js](engine.js) dựng cảnh Three.js, [orbit.js](orbit.js) chuyển JSON thành dự án và GLB.

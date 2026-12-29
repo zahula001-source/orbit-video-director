@@ -18,12 +18,12 @@ button{color:#fff;background:#734cdb;border-color:#986eff}button:hover,a:hover,l
 </head>
 <body><main>
 <header><strong>◉ &nbsp; ORBIT 3D</strong><a href="SKILL.md" download>Tải SKILL.md ↓</a></header>
-<h1>Từ ý tưởng đến mô hình 3D</h1>
-<p>Gửi <b>SKILL.md</b> cùng ý tưởng cho AI bạn chọn. Dán JSON trả về vào đây hoặc mở tệp <b>demo.json</b> trong thư mục này để thử.</p>
+<h1>Dựng video theo phong cách Orbit</h1>
+<p>Gửi <b>SKILL.md</b> cùng ý tưởng cho AI bạn chọn. Dán JSON trả về vào đây hoặc mở tệp <b>demo.json</b> để thử video dọc 3 cảnh.</p>
 <textarea spellcheck="false" aria-label="Dữ liệu cảnh" id="src" rows="11" placeholder='{"orbit":1,"name":"Bộ phim của tôi","scenes":[…]}'></textarea>
 <div class="bar"><label class="pick">Chọn tệp JSON<input type="file" hidden id="input" accept=".json,.txt"></label><span></span><button id="make">Tạo dự án và mô hình →</button></div>
 <p role="status" id="status"></p><div id="out"></div>
-<p><small>Mở tệp .orbit trong Orbit 3D để xem, chỉnh sửa và xuất MP4. Cảnh tự ghép có thêm tệp .glb để dùng với phần mềm 3D khác. Mọi phép chuyển đổi diễn ra trong trình duyệt của bạn.</small></p>
+<p><small>Mở tệp .orbit trong Orbit 3D để xem, chỉnh sửa và xuất MP4. Nếu chỉ có bộ mã này, xem hướng dẫn dùng render.py trong README.md. Cảnh tự ghép có thêm tệp .glb để dùng với phần mềm 3D khác. Mọi phép chuyển đổi diễn ra trong trình duyệt của bạn.</small></p>
 </main>
 <script>
 const get=id=>document.getElementById(id)
@@ -57,7 +57,7 @@ get('make').onclick=()=>{
    const bytes=Uint8Array.from(atob(q.files[c.asset].data.split(',')[1]),ch=>ch.charCodeAt(0))
    link(name+'-'+(i+1)+'.glb','GLB · Cảnh '+(i+1),new Blob([bytes],{type:'model/gltf-binary'}))
   })
-  info.textContent=q.scenes.length+' cảnh · '+n+' mô hình tự ghép · '+q.scenes.reduce((t,c)=>t+c.dur,0).toFixed(1)+' giây dự kiến'
+  info.textContent=q.scenes.length+' cảnh · '+q.ratio+' · '+(q.style?'Studio · ':'')+n+' mô hình tự ghép · '+q.scenes.reduce((t,c)=>t+c.dur,0).toFixed(1)+' giây dự kiến'
  }catch(e){error(e)}
 }
 </script></body></html>
